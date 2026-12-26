@@ -139,12 +139,12 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
   - Teleports the user to the position of the player whose username matches the argument.
   - If no such player is found the user receives the message "No such player".
 
-**Packet validation**
+**Cheat detection**
 - Added checks to prevent strings containing C0 control characters and characters outside the Basic Latin block, as the latter would crash clients trying to render them.
-  - Players with invalid characters in their name get kicked when trying to join with the message "Cheat detected: Bad name!".
+  - Players with invalid characters in their name get kicked when trying to join with the reason "Cheat detected: Bad name!".
     - Due to a missing return statement if the client sent a chat packet (`0D`) quickly enough, the chat message is sent to every client including the invalid username, crashing vanilla clients.
-  - Players attempting to send a chat message containing invalid characters get kicked with the message "Cheat detected: Bad chat message!".
-- Player action packets (`05`) that attempt to place blocks outside the world now cause the client to get kicked with the message "Cheat detected: Clicked out side the map".
+  - Players attempting to send a chat message containing invalid characters get kicked with the reason "Cheat detected: Bad chat message!".
+- Player action packets (`05`) that attempt to place blocks outside the world now cause the client to get kicked with the reason "Cheat detected: Clicked out side the map".
   - This is possible in a vanilla client by attempting to build above the build limit or by generating/loading a world that is bigger than the server world.
 - All packets received from clients, except for the preLogin packet (`00`), are now ignored before the client sends a valid `00` packet and is sent the level data.
 
@@ -160,3 +160,50 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
 ## Changes
 ### General
 - Players with invalid characters in their name are now properly kicked. They can no longer cause other clients to crash by sending a chat packet (`0D`) quick enough.
+
+# 1.6
+## Additions
+### Gameplay
+- Has the same gameplay additions as 0.0.19a_04.
+  - Added the sponge (`13`) and glass (`14`) blocks.⬠
+    - Can be placed by clients without being kicked.
+  - Added the `networkMode` field to the level.
+    - Is always set to false.
+
+### General
+- Added the ability to send commands via the console.
+  - Attempting to use a command from the console causes "\[console\] admins: " + command to be logged.
+    - When an admin attempts to use a command it now causes username + " admins: " + command to be logged.
+  - The setspawn and teleport commands cannot be used from the console, attempting to do so causes "Can't set spawn from console" or "Can't teleport from console" to be logged.
+- Added "max-connections" to the server properties, which controls how many clients can connect from the same IP.
+  - Defaults to 3, was previously hard coded to be 3.
+- Added spam protection.
+  - Every time a player sends a message, twice is length plus 30 gets added to a counter.
+  - If the counter gets above 600, it gets set to 760, the player is sent the message "Too much chatter! Muted for eight seconds.", and "Muting " + username + " for chatting too much" is logged.
+  - At the start of every tick if this counter is positive it decreases by 1.
+  - Once it equals 600, the player is sent the message "You can now talk again." and the counter is set to 300.
+
+## Changes
+### Gameplay
+- Has the same gameplay changes as 0.0.19a_04.
+  - Changed the protocol version number to 5.
+  - Changed the terrain generation.
+  - The length of strings is now properly accounted for when determening the length of packets, preventing a BufferUnderflowException in certain scenarios.
+
+### General
+**Cheat detection**
+- Clients now get kicked if they attempt to place a stoneBrick or sand.☆⬟
+- Block placement (`05`) and movement (`08`) packets are no longer handled immediately, instead they are added to a list and handled after packets are received from every player.
+  - They aren't handled if the player causes an exception in the same tick.
+  - Packets in the list are handled until the server encounters a movement packet that either changes the player's position or causes the server to send an `08` packet to other players (once every 20 movement packets).
+  - If the list grows to over 400 entries long, the client is kicked with the reason "Cheat detected: Too much lag".
+- Added protections against hacked clients sending block placement packets too quickly.
+  - Every time one is handled a counter increases by one.
+  - When the counter ever reaches 100, the client is kicked with the reason "Cheat detected: Too much clicking!".
+  - At the start of every tick if this counter is at least 2 it decreases by 2.
+- All packets from clients are now ignored after they are kicked.
+
+**Miscellaneous**
+- "Saving level" and "Load: " + number of players + "/" + max players are no longer logged before the world saves, instead "Level saved! Load: " + number of players + "/" + max players is logged after the level saves.
+- "Sending heartbeat" is no longer logged.
+- The log handler now flushes after publishing a record.

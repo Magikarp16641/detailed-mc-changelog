@@ -1,6 +1,6 @@
 Starting in 0.0.14a_08, the world is saved using [Java's Serializable interface](https://docs.oracle.com/javase/6/docs/platform/serialization/spec/protocol.html).
 
-The world save is a gzipped file called "level.dat" that contains the following:
+The world save is a gzipped file called "level.dat" (or "server_level.dat" in server versions) that contains the following:
 
 | Data | Length (bytes) | Description |
 | --- | :---: | --- |
@@ -19,6 +19,7 @@ The level object has the following fields:
 | createTime | long | The time when the world was created, measured in milliseconds since the Unix epoch. |
 | depth | int | The depth of the world along the Y axis. |
 | height | int | The height of the world along the Z axis. |
+| networkMode | boolean | Used on client to disable certain block placements when connected to a server. Always false on saved worlds. 0.0.19a_04 - ???. |
 | rotSpawn | float | The yaw of the spawn point. |
 | tickCount | int | Total number of ticks processed. |
 | unprocessed | int | Used for fractional random ticks. Always below 200. |
@@ -153,6 +154,8 @@ In 0.0.16a_02-081047 the fields of the class greatly changed. The addition of th
 | `10` | coalOre | 0.0.14a_08 |
 | `11` | treeTrunk | 0.0.14a_08 |
 | `12` | leaves | 0.0.14a_08 |
+| `13` | sponge | 0.0.19a_04 |
+| `14` | glass | 0.0.19a_04 |
 
 # Java serialization format
 ## Default serialized object format (simplified)

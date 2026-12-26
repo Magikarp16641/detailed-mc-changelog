@@ -20,9 +20,9 @@
 - Added support for text rendering.
 - The font is contained in a new `default.gif` file.
 - Only codepoints between U+0000 and U+00FF can be rendered. Attempting to render any other character results in a crash.
-- Added text formatting, `&` changes the color of the rest of the string based on the character after it.
-  - The character `&` can never render because of this.
-  - The game crashes if `&` is the last character of a string.
+- Added text formatting, `26` (`&`) changes the color of the rest of the string based on the character after it.
+  - The character `26` can never render because of this.
+  - The game crashes if `26` is the last character of a string.
 
 | Formatting code | Base color | Shadow color |
 | :---: | :---: | :---: |
@@ -123,9 +123,9 @@
 - The top face doesn't render if the block above is solid, resulting in an x-ray like effect.
 - When the player is submerged in a liquid a fog effect renders. The fog is dark blue when in water and orange when in lava. The lava fog is denser.
 - Can only be obtained via spreading from preexisting calmWater or calmLava, which can't be obtained outside of terrain generation. Cannot be obtained above Y 31.
-  - Water will briefly become unobtainable in 0.0.13a-launcher.★
-  - Lava above Y 21 will briefly become unobtainable in 0.0.13a-launcher.★
-  - Lava above Y 27 will become unobtainable in 0.0.13a-launcher.★
+  - water will briefly become unobtainable in 0.0.13a-launcher.★
+  - lava above Y 21 will briefly become unobtainable in 0.0.13a-launcher.★
+  - lava above Y 27 will become unobtainable in 0.0.13a-launcher.★
 
 **calmWater, calmLava**
 - Have IDs of `09` and `0B`.
@@ -136,20 +136,14 @@
   - calmWater and calmLava can be downgraded to an earlier version to break or place an adjacent block without causing a block update.⬠
     - Doing this in any version other that rd-132211-launcher or rd-132328-launcher is extremely difficult, as rendering the liquid block crashes the game.
     - This can be used to create calmWater or calmLava next to or on top of ID `00`.⬟
-    - This can be used to create calmWater at the world edge at non-ticking coordinates next to an unnatural block, which is normally not possible at certain coordinates.⬟
-      - Unnatural blocks include:
-        - Rock above or below the calmWater.
-	    - Grass in rd-160052-launcher or later.
-	      - Obtaining grass next to or below calmWater is considerably easier that other newer blocks, as it doesn't require any player interaction if dirt generated naturally in the correct spot.
-	    - Dirt above calmWater in rd-160052-launcher or later.
-	    - stoneBrick and wood in rd-160052-launcher or later.
-	    - Bush in rd-161348-launcher or later.
+    - This can be used to create calmWater at the world edge at non-ticking coordinates next to an unnatural block.⬟
     - calmWater can never generate on top of or below rock at the world edge due to caves not carving through edge blocks.
     - calmWater at the world edge always turns to water upon receiving a block update, but if it's one of the about 17% of blocks which are never random ticked it can never turn back into calmWater.
 - When calmWater is updated by lava, it turns to rock. When calmLava is is updated by water, it turns to rock.
 - Can initially only be obtained via terrain generation. Cannot be obtained above Y 31.
   - calmWater will briefly become unobtainable in 0.0.13a-launcher.★
   - calmLava above Y 21 will briefly become unobtainable in 0.0.13a-launcher.★
+  - calmLava above Y 27 will become unobtainable in 0.0.13a-launcher.★
 
 ### Gameplay
 **Block updates**
@@ -214,8 +208,8 @@
   - It's less varied when below Y 31.
   - calmWater now floods the world from the edges during terrain generation.
   - calmLava now generates inside lava pools.
-    - 400 attempts are made to find ID `00` in the bottom half of the world, from which calmLava is flooded.
-    - If calmWater floods a cave that tilts up, it is possible for calmLava to generate on top of calmWater. Which is not normally possible.★
+    - 400 attempts are made to find ID `00` below Y 32, from which calmLava is flooded.
+    - If calmWater floods a cave that tilts up, it is possible for calmLava to generate on top of calmWater. Which will be changed in the very next version.★
       - If either of the liquids is given space to spread it can turn into the non-calm state, allowing for any combination of lava or calmLava on top of water or calmWater.
       - This block combination can currently be only be destroyed by the water (or calmWater) being turned to rock from the side or bottom, the lava (or calmLava) being turned to rock from the side or top, or from the player placing a block inside one of the liquids.
 - When the terrain is generated 2 strings are sent into the game log.
@@ -519,9 +513,8 @@
 ### World generation
 - Terrain generation is no longer flat.
   - calmWater can once again generates from flooding from the world edge and from water pools, once again making water and calmWater obtainable without the use of header editing.☆⬠
-    - This makes it possible to dowgrade calmWater to before 0.0.12a_03-200018 to obtain invalid block configurations once again.⬟
+    - This once again makes it possible to downgrade calmWater to before 0.0.12a_03-200018 to obtain invalid block configurations.⬟
   - calmLava can once again generate above Y 21. This only recontinues lava and calmLava between Y 22 and Y 27, lava and calmLava between Y 28 and Y 31 are still discontinued.☆⬠
-    - This makes it possible to downgrade calmLava to before 0.0.12a_03-200018 to obtain floating calmLava between Y 22 and Y 27 once again.⬟
   - Grass can now generate at Y 31, recontinuing calmWater at the world border at non-ticking coordinates adjacent to grass.
     - The minimum Y level grass could generate at was lowered in 0.0.13a-launcher, but it never came into effect due to the flat terrain.
 - Now uses improved perlin noise.
@@ -570,14 +563,15 @@
 - Rarely when a cave is carved directly below the surface they can generate above block ID `00`.
   - Gravel that is both above and below block ID `00` will become discontinued in the next version.★
   - Since liquids turning to rock don't currently send block updates, downgrading gravel above block ID `00` below water or calmWater to this version makes it possible to create gravel above block ID `00` below rock.⬟
-- If downgraded to 0.0.13a_03-launcher or before, the block below it can be broken to obtain sand or gravel above block ID `00`. Similarly, this can be used to make grass grow somewhere below floating sand or gravel, or below Y 5 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or floating sand or gravel.⬟⬠
+- sand in certain positions or block configurations will briefly become discontinued in 0.0.19a_04. For example sand above Y 31 or 2 sand blocks in the same column.★
+- By downgrading to earlier versions the block below can be broken to create sand or gravel above block ID `00`. Similarly, this can be used to make grass grow somewhere below floating sand or gravel, or below Y 15 at least 3 blocks below a rign of goldOre, ironOre, coalOre, or floating sand or gravel.⬟⬠
   - Downgrading to 0.0.13a-launcher or later creates many invalid block IDs, which can crash the game when loaded in a number of ways.
 - Can now be obtained without the use of header editing.⬠
 
 **goldOre, ironOre, coalOre**
 - Have IDs of `0E`, `0F` and `10`.
 - Can only be obtained from natural generation.
-- If downgraded to 0.0.13a_03-launcher or before, grass can grow somewhere below it, or below Y 5 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or floating sand or gravel.⬟⬠
+- If downgraded to 0.0.13a_03-launcher or before, grass can grow somewhere below it, or below Y 15 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or floating sand or gravel.⬟⬠
   - Downgrading to 0.0.13a-launcher or later creates many invalid block IDs, which can crash the game when loaded in a number of ways.
 - Can now be obtained on newly generated worlds without the use of header editing.⬠
   - They can only be obtained in certain quantities and not at the edges, bottom or top of the world.
@@ -713,11 +707,13 @@
   - Attempting to select grass selects dirt instead.
 - Holding down left-click now places/breaks blocks at a rate of 4 per second.
   - Holding down left-click while closing a menu causes the player to not place/break blocks at first. If the button is held down for 10005 ticks (8 minutes and 20.25 seconds) blocks will start being placed/mined again.
-- Placing block ID `00` at the world edge between the ground and water levels (Y 30 and 31 on the default world sizes) now places water instead, discontinuing block ID `00` at those locations.☆
-  - This also makes it possible to obtain water or calmWater in worlds generated before 0.0.12a_03-200018 or in 0.0.13a-launcher without the use of header editing.
 - Block faces can no longer be selected if the face is occlusion culled.
   - This makes it impossible to have the block placement preview be inside a solid block. It can still appear inside a bush or leaves, though the block can't actually be placed.
 - Jumping into a liquid no longer prohibits the player from swimming until they let go of the jump button.
+
+**Miscellaneous**
+- Whenever a block at the world edge between the ground and water levels (at Y 30 or Y 31 on the default world sizes) is to be replaced with block ID `00` it's replaced by water instead, discontinuing block ID `00` at those locations.☆
+  - This also makes it possible to obtain water or calmWater in worlds generated before 0.0.12a_03-200018 or in 0.0.13a-launcher without the use of header editing.
 
 ### General
 **Save format**
@@ -729,7 +725,7 @@
 - Width, height and depth are now stored as ints instead of shorts, increasing the maximum theoretical dimension from 32,767 to 2,147,483,647.
 - The world name and creator fields now support strings theoretically up to 2,147,483,645 bytes long instead of only 65,535 bytes long.
   - Long name creator can be obtained by creating a new world while having the username and sessionid applet parameters set.
-- The new save format changes the possibilities of [header editing].⬠⬟
+- The new save format adds many new possibilities for [header editing].⬠⬟
 - Updating a level from the [previous save format](../save-formats/early-classic.md) prints "Version is 1!" into the log.
 - Loading a world with a null blocks field throws a RuntimeException with the message "The level is corrupt!".
 - If there is a crash during loading, if the magic number is corrupted, or if the version number is greater than 2 a new world is generated.
@@ -874,6 +870,7 @@
 **NetworkPlayer**
 - The player's username now renders above them.
   - The name's color is `#FFFFFF` unless it's "Notch" (case-insensitive) in which case it's `#FFFF00`.
+  - The username doesn't render if the entity is off-screen, even if the username would've been partially on-screen.
 - Added a move queue.
   - Every time a movement packet is received from the server, 2 player moves are added to the move queue to interpolate movement.
   - Every tick 1 player move from the move queue is executed.
@@ -886,6 +883,9 @@
   - They can differ by a maximum of 75 degrees.
 - Rotation is now interpolated.
 - The head can now tilt up and down.
+
+**Entity**
+- Renamed the "xRotI" and "yRotI" fields to "xRotO" and "yRotO".
 
 ### Gameplay
 **Online level saving**
@@ -911,7 +911,7 @@
 - The player action packet is now only sent if the block was actually broken/placed client-side.
 - Pressing `G` no longer spawns zombies when on a server.
 - Receiving a block change packet (`06`) from the server causing block updates, but does not cause sand or gravel to fall. Combining this with server-client desync, which is most easily done by loading or generating a world while on a server, allows for sand or gravel above block ID `00`.★
-  - This can also be used to obtain grass somewhere below floating sand or gravel or grass below Y 5 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or floating sand or gravel (provided that the ring contains at least 1 sand or gravel and that the ores are naturally generated).★
+  - This can also be used to obtain grass somewhere below floating sand or gravel or grass below Y 15 at least 3 blocks below a ring of goldOre, ironOre, coalOre, and at least one floating sand or gravel.★
 
 ### General
 - The version number in the top left of the screen now reads "0.0.16a_02".
@@ -1008,6 +1008,140 @@
   - Removed an extra pixel on the right side of the character `7D` (`}`).
 - The version number in the top left of the screen now reads "0.0.18a_02".
 - Changed the game window title to "Minecraft 0.0.18a_02".
+- Updated the contents of the `META-INF` folder.
+
+# 0.0.19a_04
+## Additions
+### Blocks
+**stoneBrick**
+- Can no longer be selected by pressing `3`. Discontinuing it without the use of header editing.☆⬟
+
+**sand**
+- Can no longer be selected by pressing `8`. Making several variations discontinued without the use of header editing.☆⬟
+
+**sponge**
+- Has an ID of `13`.
+- Can be selected by pressing `3`.
+- Placing down a sponge replaces every water and calmWater block in a 5x5x5 box with block ID `00`.
+  - water or calmWater at the world edge between the ground and water levels gets replaced with water instead.
+  - This does not cause block updates, allowing for sand or gravel above block ID `00`.
+- Breaking a sponge causes block updates at every block in a 5x5x5 box.
+- water cannot spread to within a 5x5x5 box around a sponge.
+- Particles created by breaking a sponge have 0.9 times the gravity of typical particles.
+- Can now be obtained without the use of header editing.⬠
+
+**glass**
+- Has an ID of `14`.
+- Can be selected by pressing `8`.
+- Behaves nearly identically to leaves.
+  - The only difference being that 2 blocks of glass next to each other occlude each other's faces.
+  - Particles created by breaking glass have the same gravity as most other blocks, instead of the decreased gravity of leaf particles.
+- Can now be obtained without the use of header editing.⬠
+
+### Gameplay
+**networkMode**
+- Added the "networkMode" field to the Level class.
+- Only set to true when the client is connected to a server.
+- When set to true certain block changes don't happen.
+  - grass doesn't spread or decay.
+  - bushes don't decay.
+  - Liquids don't spread.
+    - They can still switch between their flowing and calm blocks.
+  - Liquids don't turn to rock when updated by the other liquid type.
+  - sand and gravel don't fall.
+  - Placing sponges doesn't remove nearby water and calmWater.
+
+### General
+**Hotbar**
+- Added a hotbar to the bottom of the screen.
+- Has 9 slots, 1 for each placeable block type.
+- The currently selected block is highlighted.
+- Replaces the block preview that used to be in the top right.
+- Uses a newly added `gui.png` texture.
+
+## Changes
+### Blocks
+**water, calmWater**
+- Now have a procedurally generated dynamic texture.
+- Increased the size of the visual model by 0.01 in all directions.
+  - Adjacent water models overlapping, creating a visible grid inside bodies of water.
+
+**lava, calmLava**
+- Now have a procedurally generated dynamic texture.
+- Increased the size of the visual model by 0.01 in all directions.
+  - This causes z-fighting between adjacent blocks of lava.
+
+### Entities
+**NetworkPlayer**
+- When stationary their arms are now at their side, swaying slowly.
+- Turning is now interpolated correctly if they cross 360 degrees.
+- Changed how the body rotates in relation to the head.
+
+**Zombie**
+- Now render incorrectly.
+- Changed arm flailing slightly.
+
+### World generation
+- Terrain below the water level now has a higher height variance than before.
+  - It now has 0.8 times the variance of terrain above the water level instead of 0.5 as it was previously.
+  - The lowest Y level at which grass can generate is now Y 4 instead of Y 15, this potentially makes some block configurations possible without [header editing].⬠
+- Made caves more random.
+  - Every block along the length of a cave now has a 30% change of not carving any blocks.
+  - The carving ellipsoid is now randomly shifted by up to 2 blocks in all cardinal directions.
+
+### Gameplay
+**Pause screen**
+- Disabled buttons can no longer be pressed.
+  - It is no longer possible to generate or load another worlds while being connected to a server.
+  - It is no longer possible to save server worlds on a client. This discontinues sand or gravel above block ID `00` via server-client desync.☆
+    - This also discontinues grass somewhere below floating sand or gravel or grass below Y 15 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or floating sand or gravel.☆
+
+**Timer**
+- The in-game timer now uses LWJGL's `Sys.getTime()` instead of Java's `System.nanoTime()`.
+- Added an adjustment term that speeds up the game if `System.currentTimeMillis()` and `Sys.getTime()` desync.
+  - Every 1 second (as per `System.currentTimeMillis()`, an adjustment term gets set to the ratio of the number of milliseconds since the last check as measured by `System.currentTimeMillis()` and `Sys.getTime()`.
+  - Passed time is multiplied by this adjustment term.
+    - Even with this adjustment only up to 1 second worth of ticks (20 ticks) can be executed in a frame, any extra ticks do *not* carry over to the next frame.
+- Changing the system clock can now speed up the game temporarily.
+  - Because of the adjustment the speed up lasts 1 second instead of only 1 frame.
+
+**Multiplayer**
+- Changed the protocol version number to 5.
+- It is now possible to type the character `3B` (`;`) in the chat.
+- The client no longer sends position packets until it finishes loading the server world (receives the `04` packet).
+- The length of strings is now properly included in the length of a packet, preventing a BufferUnderflowException in certain scenarios.
+
+**Miscellaneous**
+- The near and far clipping planes of the frustum used when picking blocks are now 0.2 and 10 blocks from the player instead of 0.05 and 1024 blocks.
+- Negative block IDs now only crash in the same circumstances as other invalid IDs instead of also crashing due to an ArrayIndexOutOfBoundsException in many cases.
+  - Blocks can now be placed inside negative block IDs without crashing.
+  - Being within block picking range of, or attempting to move inside a negative block ID no longer crashes.
+  - Updating the light depth no longer crashes if a negative block ID is above any valid ID.
+  - Negative block IDs no longer crash when adjacent to a valid block face that they could occlude.
+
+### General
+- The game is now synced to 100 frames per second.
+- Strings ending with `26` (`&`) no longer crash the game on rendering.
+- The version number in the top left of the screen now reads "0.0.19a_04".
+- Changed the game window title to "Minecraft 0.0.19a_04".
+- Updated the contents of the `META-INF` folder.
+- Added new block textures to and slightly changed one of the placeholder textures in the `terrain.png`.
+
+# 0.0.19a_06-0137
+## Changes
+### Gameplay
+**Timer**
+- The in-game timer now once again Java's `System.nanoTime()` instead of LWJGL's `Sys.getTime()`.
+- Changed how time adjustment works.
+  - Once per second (as per `currentTimeMillis`), the ratio between the number of milliseconds since the last check as measured by `currentTimeMillis` and `nanoTime` is calculated.
+  - The time adjustment is set to 0.8 times the previous time adjustment plus 0.2 times the ratio.
+    - Previously the time adjustment was equal to the raio.
+    - As a consequence the speed up can now last longer than 1 second.
+
+### General
+- Tha game is no longer synced to 100 frames per second, instead the main thread sleeps for 3 milliseconds every frame.
+- The version number in the top left of the screen now reads "0.0.19a_06".
+- Changed the game window title to "Minecraft 0.0.19a_06".
 - Updated the contents of the `META-INF` folder.
 
 [Header editing]: ../complex-methods/header-editing.md

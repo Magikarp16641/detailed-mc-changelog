@@ -6,9 +6,7 @@
 
 **ID `00`**
 - Any ID other than `01` signifies the absence of a block, though only ID `00` is obtainable through regular gameplay in this version.
-- Downgrading calmWater or calmLava from 0.0.12a_03-200018 or later into this version can be used to create invalid block configurations as breaking or placing blocks nearby does not cause block updates. The invalid configurations include:
-  - calmWater or calmLava next to or above ID `00`.⬟
-  - calmWater at the world edge at non-ticking coordinates above or below rock.⬟
+- Downgrading calmWater or calmLava from 0.0.12a_03-200018 or later into this version can be used to create invalid block configurations as breaking or placing blocks nearby does not cause block updates.⬟
 - Downgrading sand or gravel from 0.0.14a_08 or later into this version can be used to create sand or gravel above block ID `00`, which aren't normally obtainable in certain locations or block configurations.⬟
 - Block ID `00` can currently be obtained at the world edge at Y 30 and 31, which will become discontinued in 0.0.14a_08.★
 
@@ -33,7 +31,7 @@
     - This mismatch also results in the camera rising by 0.715 blocks after the first tick, though is barely noticable.
 - Pressing `RETURN` saves the world.
   - The world is saved in a single file called "[level.dat](../save-formats/block-byte-array.md)".
-    - Loading worlds with this save format in 0.0.13a-launcher or later will result in discontinued world name and creator values.⬟
+    - Updating worlds with this save format in 0.0.13a-launcher or later (client versions only) will result in discontinued world name and creator values.⬟
     - Downgrading worlds from 0.0.13a-launcher or later will cause the extra data stored by the newer save format to be interpreted as block IDs. Editing them by placing and breaking blocks gives rise to many possibilities and is known as [header editing](../complex-methods/header-editing.md).⬟
 - Pressing `ESC` closes the game.
   - Closing the game automatically saves the world.
@@ -80,18 +78,20 @@
 **dirt**
 - Has an ID of `03`.
 - Can be selected by pressing `2`.
+- When downgrading calmWater, sand or gravel to this version it's possible to place dirt adjacent to them, which can result in a block configuration DF.⬟
 
 **stoneBrick**
-- Has an ID of `04`
+- Has an ID of `04`.
 - Can be selected by pressing `3`.
 - Uses a slightly modified version of the previous rock texture.
-- Downgrading calmWater into this version makes it possible to obtain calmWater at the world edge at non-ticking coordinates adjacent to a stoneBrick, which is normally unobtainable.⬟
+- stoneBrick will briefly become discontinued in 0.0.19a_04.★
+- When downgrading calmWater, sand or gravel to this version it's possible to place a stoneBrick adjacent to them, which can result in a block configuration DF.⬟
   - This is very difficult to obtain, as rendering the chunk with the calmWater crashes the game.
 
 **wood**
-- Has an ID of `05`
+- Has an ID of `05`.
 - Can be selected by pressing `4`.
-- Downgrading calmWater into this version makes it possible to obtain calmWater at the world edge at non-ticking coordinates adjacent to wood, which is normally unobtainable.⬟
+- When downgrading calmWater, sand or gravel to this version it's possible to place wood adjacent to them, which can result in a block configuration DF.⬟
   - This is very difficult to obtain, as rendering the chunk with the calmWater crashes the game.
 
 ### Non-mob entities
@@ -152,9 +152,10 @@
 - Changed ID to `02`. Grass blocks from previous versions convert to rock.
   - grass cannot be obtained in worlds generated in older version through normal means.
 - Texture changed, now has a 3 different textures for the top, side and bottom faces.
-- Downgrading calmWater into this version makes it possible to obtain calmWater at the world edge at non-ticking coordinates adjacent to grass, which is normally unobtainable.⬟
+- When downgrading calmWater, sand or gravel to this version it's possible to place dirt adjacent to them and have grass spread there, which can result in a block configuration DF.⬟
   - This is very difficult to obtain, as rendering the chunk with the calmWater crashes the game.
-- Downgrading sand, gravel, ironOre, goldOre, or coalOre makes it possible to obtain grass somewhere below ironOre, goldOre, coalOre, or floating sand or gravel, or grass below Y 5 at least 3 blocks below a ring of ironOre, goldOre, coalOre, or floating sand or gravel, which are normally unobtainable.⬟
+- By downgrading sand, gravel, ironOre, goldOre, or coalOre it's possible to obtain grass somewhere below ironOre, goldOre, coalOre, or floating sand or gravel, or grass below Y 15 at least 3 blocks below a ring of ironOre, goldOre, coalOre, or floating sand or gravel, which are normally unobtainable.⬟
+  - Variant with non-floating sand briefly discontinued between 0.0.19a_04 and 0.0.19a_06-0137.⬟
 
 ### Mobs
 **Zombie**
@@ -200,8 +201,9 @@
 - Unlike all other blocks it isn't solid.
   - It doesn't impede movement, block light, or cause neighboring faces to be culled.
 - Its model is 2 perpendicular flat textures on a 45° angle.
-- Downgrading calmWater into this version makes it possible to obtain calmWater at the world edge at non-ticking coordinates adjacent to a bush, which is normally unobtainable.⬟
+- When downgrading calmWater, sand or gravel to this version it's possible to place a bush adjacent to them, which can result in a block configuration DF.⬟
   - This is very difficult to obtain, as rendering the chunk with the calmWater crashes the game.
+
 ### General
 - Added an applet class.
 - Added the `META-INF` folder, which includes the `MANIFEST.MF`, `MOJANGCS.RSA` and `MOJANGCS.SF` files.

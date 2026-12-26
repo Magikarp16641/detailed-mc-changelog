@@ -2,6 +2,8 @@ The [save](../save-formats/early-classic.md) [formats](../save-formats/serialize
 
 While this can be done in versions up to 0.0.12a_03-200018, opening such a world in rd-160052-launcher the game will crash shortly after loading when a chunk with invalid block IDs is rendered. Nevertheless it is still possible to place and break blocks in that short window (especially on lower framerates, since there is a limit to the number of chunks that can be rebuilt in a frame). This page will for the most part assume all editing is done by setting bytes to either `00` or `01`, with more unconventional methods being mentioned in their own section.
 
+In server versions the world file is called "server_level.dat", which means that performing header editing using server versions requires file renaming.
+
 # Manipulation techniques
 ## Invalidating the header
 The simplest edit possible is invalidating the header, that is editing it in such a way that newer versions don't recognize it. This is possible by either editing the magic number (bytes 0x00 through 0x03) in any way, or by editing the version number (byte 0x04) to be higher than 1. Editing the version number requires using rd-160052-launcher or later and as such is much more difficult.
@@ -55,14 +57,14 @@ Below is a table of blocks that can be created using header editing.
 | `01` | rock | rd-132211-launcher | Not discontinued. |
 | `02` | grass | rd-160052-launcher | Not discontinued. |
 | `03` | dirt | rd-160052-launcher | Not discontinued. |
-| `04` | stoneBrick | rd-160052-launcher | Not discontinued. |
+| `04` | stoneBrick | rd-160052-launcher | Briefly discontinued between 0.0.19a_04 and ???. |
 | `05` | wood | rd-160052-launcher | Not discontinued. |
 | `06` | bush | rd-161348-launcher | Not discontinued. |
 | `07` | unbreakable | N/A | Also possible using a hacked client or [protocol mismatch](./protocol-mismatch.md) in 1.2 (classic server). |
-| `08` | water | 0.0.12a_03-200018 | Briefly discontinued in 0.0.13a-launcher. Discontinued at Y 32 or above. |
-| `09` | calmWater | 0.0.12a_03-200018 | Briefly discontinued in 0.0.13a-launcher. Discontinued at Y 32 or above and in unnatural non-ticking locations (before 0.0.14a_08). |
-| `0A` | lava | 0.0.12a_03-200018 | Discontinued at Y 32 or above and briefly discontinued at Y 22 or above in 0.0.13a-launcher. |
-| `0B` | calmLava | 0.0.12a_03-200018 | Discontinued at Y 32 or above and in unnatural non-ticking locations, and briefly discontinued at Y 22 or above in 0.0.13a-launcher. |
+| `08` | water | 0.0.12a_03-200018 | Briefly discontinued in 0.0.13a-launcher. |
+| `09` | calmWater | 0.0.12a_03-200018 | Briefly discontinued in 0.0.13a-launcher. |
+| `0A` | lava | 0.0.12a_03-200018 | |
+| `0B` | calmLava | 0.0.12a_03-200018 | |
 | `0C` | sand | 0.0.14a_08 | |
 | `0D` | gravel | 0.0.14a_08 | |
 | `0E` | goldOre | 0.0.14a_08 | |
@@ -70,7 +72,17 @@ Below is a table of blocks that can be created using header editing.
 | `10` | coalOre | 0.0.14a_08 | |
 | `11` | treeTrunk | 0.0.14a_08 | |
 | `12` | leaves | 0.0.14a_08 | |
-| `13`-`FF` | N/A | N/A | |
+| `13` | sponge | 0.0.19a_04 | |
+| `14` | glass | 0.0.19a_04 | |
+| `15`-`FF` | N/A | N/A | |
+
+### Blocks in certain locations
+Even when a block is obtainable in some version, in may not be obtainable in every position. Such blocks include:
+- block ID `00` at the world edge at Y 30 or Y 31 (also possible before 0.0.14a_08).
+- water or calmWater at Y 32 or above.
+- lava or calmLava at Y 22 or above (also possible between Y 22 and Y 31 in 0.0.12a_03, recontinued between Y 22 and Y 27 in 0.0.13a_03).
+- calmWater or calmLava in unnatural non-ticking locations (recontinued in 0.0.14a_08).
+- goldOre, ironOre or coalOre at world edge, Y 0 or Y 63.
 
 ## Block configurations
 Block IDs being created from the header and shifting blocks (either via invalidating the header or changing the world dimensions) both allow invalid block configurations. Block configurations that are discontinued at some point include:
@@ -79,15 +91,23 @@ Block IDs being created from the header and shifting blocks (either via invalida
 - calmWater at the world border at non-ticking coordinates above or below rock.
 - calmWater at the world border at non-ticking coordinates adjacent to grass, stoneBrick, wood or bush.
 - calmWater at the world border at non-ticking coordinates below dirt.
+- unnatural configuration of calmWater and calmLava at non-ticking coordinates.
 - sand at world edge, Y 1, or between Y 32 and Y 63 above block ID `00`.
 - sand above block ID `00` below block ID `01`-`06` or `08`-`12`.
-- sand or gravel above block ID `00` next to block ID `04`-`06` or `11`-`12`.
+- sand above block ID `00` next to block ID `04`-`06` or `11`.
+- sand below Y 6 above block ID `00` next to leaves.
+- sand between Y 6 and Y 15 above block ID `00` next to leaves (recontinued in 0.0.19a_04).
+- sand above Y 15 above block ID `00` next to leaves (recontinued in 0.0.15a-05311904).
+- sand above block ID `00` next to leaves on a side at most 4 blocks from the world edge.
 - gravel at world edge, Y 1, or between Y 31 and Y 63 above block ID `00`.
 - gravel above block ID `00` below block ID `00`-`06` or `08`-`12`.
+- gravel above block ID `00` next to block ID `04`-`06` or `11`-`12`.
 - grass somewhere below goldOre, ironOre, coalOre, or sand or gravel above block ID `00`.
-- grass below Y 5 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or sand or gravel above block ID `00`.
+- grass somewhere below sand (only discontinued in 0.0.19a_04 - ???).
+- grass below Y 15 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or sand or gravel above block ID `00` (grass between Y 4 and Y 14 recontinued in 0.0.19a_04).
+- grass below Y 4 at least 3 blocks below a ring of goldOre, ironOre, coalOre, gravel above block ID `00`, or sand (only discontinued in 0.0.19a_04 - ???).
 - a pocket of water or calmWater below Y 29 surrounded on all sides and top by goldOre, ironOre, coalOre, or block ID `00` adjacent to sand or gravel above block ID `00`.
-- global block configurations of goldOre, ironOre, coalOre, and sand or gravel above block ID `00` which don't appear on any world seed.
+- unnatural impossible-to-create block configurations of grass, sand, gravel, goldOre, ironOre, coalOre and their surrounding blocks.
 
 ## World data
 ### 0.0.13a-launcher - 0.0.13a_03-launcher
@@ -147,7 +167,7 @@ Besides custom world dimensions the following field values are not otherwise pos
 - rotSpawn not a multiple of 2^-25
 - rotSpawn of Infinity, -Infinity, or NaN
 - unprocessed other than 0 if the volume of the world is a multiple of 200
-- unprocessed not a multiple of 100/50/40/25/20/10/8/5/4/2 if the greatest common diviser of the volume of the world and 200 is 100/50/40/25/20/10/8/5/4/2
+- unprocessed not a multiple of 100/50/40/25/20/10/8/5/4/2 if the greatest common divisor of the volume of the world and 200 is 100/50/40/25/20/10/8/5/4/2
 - unprocessed tickCount mismatch if the volume of the world modulo 200 is not a multiple of 8
 - xSpawn or zSpawn outside the world
   - Causes a softlock on load
@@ -186,9 +206,11 @@ Besides custom world dimensions the following field values are not otherwise pos
 - Particle entity
   - Has a different serialVersionUID in 0.0.14a_08, between 0.0.15a-05311904 and 0.0.16a_02-081047, and in 0.0.17a-2014 or later.
 - Player entity
-  - Crashes the game on the first game tick and therefore cannot be saved while playing on an applet
+  - Crashes the game on the first game tick and therefore cannot be saved while playing on an applet.
 - NetworkPlayer entity
-  - 0.0.15a-05311904 or later only
+  - 0.0.15a-05311904 or later only.
+- non-Entity object in the entities list
+  - Crashes the game in client versions.
 
 ## Arbitrary Code Excecution
 WIP
