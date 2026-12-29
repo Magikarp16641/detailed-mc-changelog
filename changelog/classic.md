@@ -911,7 +911,7 @@
 - The player action packet is now only sent if the block was actually broken/placed client-side.
 - Pressing `G` no longer spawns zombies when on a server.
 - Receiving a block change packet (`06`) from the server causing block updates, but does not cause sand or gravel to fall. Combining this with server-client desync, which is most easily done by loading or generating a world while on a server, allows for sand or gravel above block ID `00`.★
-  - This can also be used to obtain grass somewhere below floating sand or gravel or grass below Y 15 at least 3 blocks below a ring of goldOre, ironOre, coalOre, and at least one floating sand or gravel.★
+  - Since it still causes block updates, this cannot be used to get multiple floating blocks of sand or gravel adjacent to one another.
 
 ### General
 - The version number in the top left of the screen now reads "0.0.16a_02".
@@ -1122,8 +1122,8 @@
 ### General
 - The game is now synced to 100 frames per second.
 - Strings ending with `26` (`&`) no longer crash the game on rendering.
-- The version number in the top left of the screen now reads "0.0.19a_04".
-- Changed the game window title to "Minecraft 0.0.19a_04".
+- The version number now reads "0.0.19a_04".
+- The game window is now titled "Minecraft 0.0.19a_04".
 - Updated the contents of the `META-INF` folder.
 - Added new block textures to and slightly changed one of the placeholder textures in the `terrain.png`.
 
@@ -1139,9 +1139,130 @@
     - As a consequence the speed up can now last longer than 1 second.
 
 ### General
-- Tha game is no longer synced to 100 frames per second, instead the main thread sleeps for 3 milliseconds every frame.
-- The version number in the top left of the screen now reads "0.0.19a_06".
-- Changed the game window title to "Minecraft 0.0.19a_06".
+- The game is no longer synced to 100 frames per second, instead the main thread sleeps for 3 milliseconds every frame.
+- The version number now reads "0.0.19a_06".
+- The game window is now titled "Minecraft 0.0.19a_06".
+- Updated the contents of the `META-INF` folder.
+
+# 0.0.20a_01
+## Additions
+### Blocks
+**cloth**
+- Comes in 16 colors. They have IDs of `15` to `24`.
+- The 16 colors are often unofficially called red, orange, yellow, chartreuse, green, spring green, cyan, capri, ultramarine, purple, violet, magenta, rose, dark grey, light grey and white.
+- Can now be obtained without the use of header editing.⬠
+
+**flower, rose, mushroom1, mushroom2**
+- Have IDs of `25`, `26`, `27` and `28`.
+- Behave identically to bushes.
+- mushroom1 is based on the penny bun.
+- mushroom2 is based on the fly amanita.
+- Can now be obtained without the use of header editing.⬠
+
+**goldBlock**
+- Has an ID of `29`.
+- Can now be obtained without the use of header editing.⬠
+
+### Gameplay
+**Block Selection screen**
+- Says "Select block".
+- Can be opened by pressing `B`.
+- Displays the 32 available blocks in 4 rows.
+  - The following blocks can be selected: rock, stoneBrick, dirt, wood, treeTrunk, leaves, bush, flower, rose, mushroom1, mushroom2, sand gravel, glass, sponge, goldBlock and the 16 cloth colors.
+    - This recontinues stoneBrick and sand in unnatural positions.⬠⬟
+  - The only blocks that can't be selected are grass, unbreakable, water, calmWater, lava, calmLava, goldOre, ironOre and coalOre.
+- Hovering over a block makes it larger.
+- Clicking a block adds it to the hotbar.
+  - It replaces the block in the currently selected slot.
+  - If the block was already elsewhere in the hotbar it swaps places with the block in the currently selected slot.
+
+## Changes
+### Blocks
+**unbreakable**
+- Can no longer be broken unless the player's userType is at least 100.
+
+### Entities
+**Player**
+- Added the inventory and userType fields.
+  - userType defaults to 0.
+
+**Zombie**
+- Now renders correctly again.
+
+### Gameplay
+**Hotbar**
+- Reversed scrolling direction, scrolling up now cycles through hotbar slots to the left.
+- Changed the default contents of the hotbar.
+  - It's now rock, stoneBrick, dirt, wood, treeTrunk, leaves, bush, flower and rose instead of rock, dirt, sponge, wood, bush, treeTrunk, leaves, glass and gravel.
+
+**Multiplayer**
+- Changed the protocol version number to 6.
+- Added a byte containing a player's userType to the `00` packet.
+  - The client sets the player's userType based on the contents of the clientbound packet, if it's at least 100 the player will be able to break unbreakable.
+
+### General
+- The version number now reads "0.0.20a_01".
+- The game window is now titled "Minecraft 0.0.20a_01".
+- Changed the lighting used when rendering entities.
+  - The lighting change also affects NetworkPlayer's usernames, which can make them difficult to read in certain situations.
+- Removed the 3 millisecond sleep that ran every frame.
+- Clicking off of the game no longer reopens the pause menu if it was already open.
+- Updated the `terrain.png` to include textures for the new blocks.
+  - The flower texture replaced an unused water texture.
+  - Fixed one of the placeholder textures that was slightly different from the rest.
+  - Slighlty modified of the placeholder textures.
+- Added an unused `char2.png` texture, which is a whited out version of `char.png`.
+- Updated the contents of the `META-INF` folder.
+
+# 0.0.20a_02
+## Changes
+### Blocks
+**water, calmWater, lava, calmLava**
+- Instead of having a 1.02x0.92x1.02 block model, now have a 1x0.9x1 block model shifted by 0.01 blocks in the positive X, Y and Z directions.
+  - This is to fix opaque blue lines that were visible in bodies of water due to models overlapping.
+
+### Entities
+**NetworkPlayer**
+- The entity lighting change from the previous version no longer affects NetworkPlayer's usernames.
+
+### General
+- The version number now reads "0.0.20a_02".
+- The game window is now titled "Minecraft 0.0.20a_02".
+- Updated the contents of the `META-INF` folder.
+
+# 0.0.21a-2008
+## Changes
+### Gameplay
+**Select Block screen**
+- The area where a block has to be clicked to be selected has been shifted by 3 pixels to the left and down.
+- Opening the select block screen no longer tints the whole screen gray, instead only a 240x150 rectangle is tinted a more opaque gray.
+- Hovering over a block now draws a white square around it instead of only making the block bigger.
+- It is now move, scroll throught the hotbar, change the selected hotbar slot by pressing number keys, invert the mouse axis and change the fog distance while the select block screen is opened.
+
+**Block picking**
+- Changed how blocks are picked.
+- The game no longer renders faces near the player to determine which should be picked.
+- A ray is now cast from the player in the direction of the camera and the first non-liquid block within a distance of 5 blocks is picked.
+  - Pointing the camera exactly at a block edge that is in a strictly negative direction from the player causes the game to freeze due to an infinite loop.
+  - Due to $`999.0`$ being used as a dummy value, block picking across an X, Y or Z coordinate of $`999`$ can result in the block being picked not being the closest one to the player.
+  - If the player's position and the position 5 blocks in front of them either have the same coordinate or are on either side of the coordinate $`999`$ block picking breaks down further and can result in the block being picked being hundreds of blocks from the player.
+
+### General
+- The version number now reads "0.0.21a".
+- The game window is now titled "Minecraft 0.0.21a".
+- The game no longer attempts to open the pause menu every frame that the window is inactive.
+  - Since 0.0.20a_01 the pause menu would not actually reopen every frame, however the check for whether the pause menu is already opened was still performed.
+- Updated the contents of the `META-INF` folder.
+
+# 0.0.21a_01
+## Changes
+### Gameplay
+**Block picking**
+- Block picking now only checks a maximum of 20 blocks to prevent the game freezing from an infinite loop.
+
+### General
+- The version number now reads "0.0.21a_01".
+- The game window is now titled "Minecraft 0.0.21a_01".
 - Updated the contents of the `META-INF` folder.
 
 [Header editing]: ../complex-methods/header-editing.md

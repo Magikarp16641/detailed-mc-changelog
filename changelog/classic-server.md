@@ -19,6 +19,12 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
 **Admins**
 - An empty `admins.txt` file is generated when the jar is run.
 - Usernames added to the file become admins, which have the ability to use commands.
+
+**Heartbeat**
+- Is sent to http://www.minecraft.net/heartbeat.jsp every 600 ticks.
+- Contains the string `name=` + server name + `&users=` + number of online players + `&max=` + max player slots + `&public=` + public boolean + `&port=` + server port.
+
+### Commands
 - Any chat message starting with "/" is considered a command.
 - A non-admin player attempting to use a command will be told "You're not a server admin!" in the chat.
 - Attempting to use a non-existant command will be told "Unknown command!" in the chat.
@@ -28,18 +34,14 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
 
 | Command | # of arguments | Description |
 | --- | :---: | --- |
-| /ban | 1 | Kicks the player with the specified username with the message "You were banned" and adds their username to `banned.txt`. Other players will see username + " got banned!" in the chat. |
-| /kick | 1 | Kicks the player with the specified username with the message "You were kicked". Other players will se username + " got kicked from the server" in the chat. |
-| /banip | 1 | Kicks the player with the specified username with the message "You were banned" and adds their ip to `banned-ip.txt`. Other players will see username + " got banned!" in the chat. |
-| /unban | 1 | Removes the specified username from `banned.txt`. |
-| /op | 1 | Adds the specified username to `admins.txt` and sends the player the message "You're now op!" |
-| /deop | 1 | Removes the specified username from `admins.txt` and sends the player the message "You're no longer op!" |
-| /broadcast | N/A | Sends the entire message sans "/broadcast " to the chat of every player as a system message. |
-| /say | N/A | Sends the entire message sans "/say " to the chat of every player as a system message. |
-
-**Heartbeat**
-- Is sent to http://www.minecraft.net/heartbeat.jsp every 600 ticks.
-- Contains the string `name=` + server name + `&users=` + number of online players + `&max=` + max player slots + `&public=` + public boolean + `&port=` + server port.
+| `/ban` | 1 | Kicks the player with the specified username with the message "You were banned" and adds their username to `banned.txt`. Other players will see username + " got banned!" in the chat. |
+| `/kick` | 1 | Kicks the player with the specified username with the message "You were kicked". Other players will se username + " got kicked from the server" in the chat. |
+| `/banip` | 1 | Kicks the player with the specified username with the message "You were banned" and adds their ip to `banned-ip.txt`. Other players will see username + " got banned!" in the chat. |
+| `/unban` | 1 | Removes the specified username from `banned.txt`. |
+| `/op` | 1 | Adds the specified username to `admins.txt` and sends the player the message "You're now op!" |
+| `/deop` | 1 | Removes the specified username from `admins.txt` and sends the player the message "You're no longer op!" |
+| `/broadcast` | N/A | Sends the entire message sans "/broadcast " to the chat of every player as a system message. |
+| `/say` | N/A | Sends the entire message sans "/say " to the chat of every player as a system message. |
 
 ## Changes
 ### Gameplay
@@ -91,21 +93,29 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
 
 # 1.3
 ## Additions
+### Commands
+- Added the `/setspawn` command.
+  - Using it sets the world's spawn to the user's server-side position.
+  - During the conversion of the user's yRot from a single byte to degrees, the angle is multiplied by 320 instead of 360, causing the rotSpawn to be set incorrectly.
+
 ### General
 - Added protections against cheated player action packets. When the server receives a packet it deems cheated, the offending client will be kicked with the message "Cheat detected: " + reason.
   - Packets with the block being more than 8 blocks away from the feet of the player are considered cheated with the reason "Distance".
     - Additionally "Distance: " + the distance is printed to the log.
   - Packets with the block type not being one that can normally be placed are considered cheated with the reason "Tile type".
 - If the server does not receive a `00` packet within 5 seconds of a client connecting, they will now be kicked with the message "You need to log in!".
-- Added the `/setspawn` command.
-  - Using it sets the world's spawn to the user's server-side position.
-  - During the conversion of the user's yRot from a single byte to degrees, the angle is multiplied by 320 instead of 360, causing the rotSpawn to be set incorrectly.
 - Added `players.txt`, which lists the usernames of all players currently connected to the server.
 - Added the `verify-names` server property.
   - When clients attempt to join the server the second string in the `00` packet is compared to the MD5 hash of their username prepended with a salt. If they are not equal they get kicked with the message "Illegal name."
   - When the server starts the salt is set to a random long. The salt is included in a heartbeat.
 
 ## Changes
+### Commands
+- The `/banip` command can now be provided an ip instead of requiring a username.
+  - The ip can be provided with or without a leading "/".
+- Changed the chat message from username + " got banned" to list of usernames + " got ip banned".
+  - Erroneously the usernames are not separated by ", ", instead the ", " is prepended before the list of usernames.
+
 ### General
 **Heartbeat**
 - Heartbeats are now sent every 900 ticks instead of every 600 ticks.
@@ -118,12 +128,6 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
   - The response is added to a new `externalurl.txt` file.
   - "(This is also in externalurl.txt)" is added to the log as info.
 
-**Commands**
-- The `/banip` command can now be provided an ip instead of requiring a username.
-  - The ip can be provided with or without a leading "/".
-- Changed the chat message from username + " got banned" to list of usernames + " got ip banned".
-  - Erroneously the usernames are not separated by ", ", instead the ", " is prepended before the list of usernames.
-
 **Miscellaneous**
 - Changed the protocol version number to 4.
 - A single IP can now only join the server on a maximum of 2 clients at once. Attempting to join with a third kicks them with the message "Too many connection!".
@@ -133,12 +137,12 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
 
 # 1.4-1327
 ## Additions
-### General
-**Commands**
+### Commands
 - Added the `/teleport` command.
   - Teleports the user to the position of the player whose username matches the argument.
   - If no such player is found the user receives the message "No such player".
 
+### General
 **Cheat detection**
 - Added checks to prevent strings containing C0 control characters and characters outside the Basic Latin block, as the latter would crash clients trying to render them.
   - Players with invalid characters in their name get kicked when trying to join with the reason "Cheat detected: Bad name!".
@@ -170,11 +174,14 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
   - Added the `networkMode` field to the level.
     - Is always set to false.
 
-### General
+### Commands
 - Added the ability to send commands via the console.
+  - Commands in the console have to be sent without the leading `/`.
   - Attempting to use a command from the console causes "\[console\] admins: " + command to be logged.
     - When an admin attempts to use a command it now causes username + " admins: " + command to be logged.
   - The setspawn and teleport commands cannot be used from the console, attempting to do so causes "Can't set spawn from console" or "Can't teleport from console" to be logged.
+
+### General
 - Added "max-connections" to the server properties, which controls how many clients can connect from the same IP.
   - Defaults to 3, was previously hard coded to be 3.
 - Added spam protection.
@@ -207,3 +214,37 @@ This server version is based on 0.0.16a_02. It uses the [classic server protocol
 - "Saving level" and "Load: " + number of players + "/" + max players are no longer logged before the world saves, instead "Level saved! Load: " + number of players + "/" + max players is logged after the level saves.
 - "Sending heartbeat" is no longer logged.
 - The log handler now flushes after publishing a record.
+
+# 1.8.2
+## Additions
+### Blocks
+- Added the same blocks as 0.0.20a_01.
+  - Added the cloth (`15`-`24`), flower (`25`), rose (`26`), mushroom1 (`27`), mushroom2 (`28`) and goldBlock (`29`) blocks.⬠
+
+### Commands
+- Added the `solid` commands.
+  - Switches the user between placing stone (`01`) and unbreakable (`07`) when they have stone selected.
+  - Sends "Now placing unbreakable stone" or "Now placing normal stone" to the user depending on the current state.
+    - This is the first time block ID `01` is referred to as "stone" in the obfuscated code, this changelog is taking the opportunity to start referring to it as such from this point forward.
+  - Does nothing when sent in the console.
+- Added the `tp` command.
+  - Behaves identically to the `teleport` command.
+
+## Changes
+### Commands
+- Commands now work even if they start with too many `/`.
+  - Previously commands sent in the chat had to have exactly 1 `/` and commands sent in the console had to have no `/`.
+
+### Gameplay
+**Cheat detection**
+- Clients can now place any block contained in the 0.0.20a_01 block selection screen.
+  - This notably includes stoneBrick and sand which clients used to be kicked for.⬠
+  - Clients attempting to directly place unbreakable without the use of the `solid` command will be kicked, regardless of if they're an admin or not.
+- Increased the maximum length of the action list before the client is kicked for too much lag from 400 to 1200.
+- Non-admin players can no longer break unbreakable.
+
+**Protocol**
+- Changed the protocol version number to 6.
+- Added a byte containing a client's userType to the `00` packet.
+  - Its value is ignored in the serverbound packet.
+  - The value in the clientbound packet is 100 if the client is an admin and 0 otherwise.

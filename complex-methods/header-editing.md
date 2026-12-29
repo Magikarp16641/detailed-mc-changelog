@@ -74,7 +74,13 @@ Below is a table of blocks that can be created using header editing.
 | `12` | leaves | 0.0.14a_08 | |
 | `13` | sponge | 0.0.19a_04 | |
 | `14` | glass | 0.0.19a_04 | |
-| `15`-`FF` | N/A | N/A | |
+| `15`-`24` | cloth | 0.0.20a_01 | |
+| `25` | flower | 0.0.20a_01 | |
+| `26` | rose | 0.0.20a_01 | |
+| `27` | mushroom1 | 0.0.20a_01 | |
+| `28` | mushroom2 | 0.0.20a_01 | |
+| `29` | goldBlock | 0.0.20a_01 | |
+| `2A`-`FF` | N/A | N/A | |
 
 ### Blocks in certain locations
 Even when a block is obtainable in some version, in may not be obtainable in every position. Such blocks include:
@@ -105,7 +111,7 @@ Block IDs being created from the header and shifting blocks (either via invalida
 - grass somewhere below goldOre, ironOre, coalOre, or sand or gravel above block ID `00`.
 - grass somewhere below sand (only discontinued in 0.0.19a_04 - ???).
 - grass below Y 15 at least 3 blocks below a ring of goldOre, ironOre, coalOre, or sand or gravel above block ID `00` (grass between Y 4 and Y 14 recontinued in 0.0.19a_04).
-- grass below Y 4 at least 3 blocks below a ring of goldOre, ironOre, coalOre, gravel above block ID `00`, or sand (only discontinued in 0.0.19a_04 - ???).
+- grass below Y 4 at least 3 blocks below a ring of goldOre, ironOre, coalOre, gravel above block ID `00`, or sand (only discontinued in 0.0.19a_04 - 0.0.19a_06-0137).
 - a pocket of water or calmWater below Y 29 surrounded on all sides and top by goldOre, ironOre, coalOre, or block ID `00` adjacent to sand or gravel above block ID `00`.
 - unnatural impossible-to-create block configurations of grass, sand, gravel, goldOre, ironOre, coalOre and their surrounding blocks.
 

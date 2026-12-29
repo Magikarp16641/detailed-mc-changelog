@@ -33,7 +33,7 @@ The level object has the following fields:
 | name | java.util.String | The world name. |
 
 ## com.mojang.minecraft.Entity
-The Entity class is extended by the NetworkPlayer, Particle, Player, and Zombie classes. Levels typically only include zombies.
+The Entity class is extended by the NetworkPlayer, Particle, Player, and Zombie classes. Levels typically only include zombies. None of the subclasses exist on servers.
 
 In 0.0.16a_02-081047 the xRotI and yRotI fields were replaced with the xRotO and yRotO fields.
 
@@ -48,13 +48,13 @@ In 0.0.16a_02-081047 the xRotI and yRotI fields were replaced with the xRotO and
 | x | float | X position. |
 | xRot | float | Pitch, only used for players. |
 | xRotI | float | Unused, was supposed to be used for turn interpolation. Always 0.0. 0.0.14a_08 - 0.0.15a-05311904. |
-| xRotO | float | No longer unused. 0.0.16a_02-081047 - ???. |
+| xRotO | float | No longer unused. Added in 0.0.16a_02-081047. |
 | xd | float | X velocity. |
 | xo | float | X position in the previous tick. |
 | y | float | Y position. |
 | yRot | float | Yaw, only used for players. |
 | yRotI | float | Unused, was supposed to be used for turn interpolation. Always 0.0. 0.0.14a_08 - 0.0.15a-05311904. |
-| yRotO | float | No longer unused. 0.0.16a_02-081047 - ???. |
+| yRotO | float | No longer unused. Added in 0.0.16a_02-081047. |
 | yd | float | Y velocity. |
 | yo | float | Y position in the previous tick. |
 | z | float | Z position. |
@@ -94,7 +94,9 @@ The Player class contains an input field, whose class cannot be serialized. As s
 
 | Field | Type | Description |
 | --- | :---: | --- |
+| userType | byte | Determines if the player can mine unbreakable. Added in 0.0.20a_01. |
 | input | com.mojang.minecraft.player.a | Cannot be serialized. |
+| inventory | com.mojang.minecraft.player.c | Cannot be serialized. Added in 0.0.20a_01. |
 
 ### com.mojang.minecraft.net.NetworkPlayer
 The NetworkPlayer class has the following fields in 0.0.15a-05311904:
@@ -109,7 +111,7 @@ In 0.0.16a_02-081047 the fields of the class greatly changed. The addition of th
 | --- | :---: | --- |
 | animStep | float | Used for the movement animation. |
 | animStepO | float | The animation step on the last tick. Used for interpolation. |
-| oRun | float | The value of run on the last tick. 0.0.18a_02 - ???. |
+| oRun | float | The value of run on the last tick. Added in 0.0.18a_02. |
 | run | float | Multiplied by 0.9 every tick and incremented by 0.9 every tick the NetworkPlayer is moving. Does nothing. |
 | xp | int | The x position measured in 32nds of a block. |
 | yBodyRot | float | The rotation of the body. |
@@ -117,10 +119,10 @@ In 0.0.16a_02-081047 the fields of the class greatly changed. The addition of th
 | yp | int | The y position measured in 32nds of a block. |
 | zp | int | The z position measured in 32nds of a block. |
 | minecraft | com.mojang.minecraft.d | Cannot be serialized. |
-| model | com.mojang.minecraft.character.a | Cannot be serialized. 0.0.17a-2014 - ???. |
+| model | com.mojang.minecraft.character.a | Cannot be serialized. Added in 0.0.17a-2014. |
 | moveQueue | java.util.List | List of movements of other players the client has yet to process. |
 | name | java.util.String | The player's username rendered above their heads. |
-| textures$7a7c7041 | com.mojang.minecraft.a.a | Cannot be serialized. 0.0.18a_02 - ???. |
+| textures$7a7c7041 | com.mojang.minecraft.a.a | Cannot be serialized. Added in 0.0.18a_02. |
 
 ## com.mojang.minecraft.phys.AABB
 | Field | Type | Description |
@@ -156,6 +158,12 @@ In 0.0.16a_02-081047 the fields of the class greatly changed. The addition of th
 | `12` | leaves | 0.0.14a_08 |
 | `13` | sponge | 0.0.19a_04 |
 | `14` | glass | 0.0.19a_04 |
+| `15`-`24` | cloth | 0.0.20a_01 |
+| `25` | flower | 0.0.20a_01 |
+| `26` | rose | 0.0.20a_01 |
+| `27` | mushroom1 | 0.0.20a_01 |
+| `28` | mushroom2 | 0.0.20a_01 |
+| `29` | goldBlock | 0.0.20a_01 |
 
 # Java serialization format
 ## Default serialized object format (simplified)
@@ -258,6 +266,7 @@ ArrayList has 1 int field named "size", whose value is equal to the number of el
 | com.mojang.minecraft.particle.Particle | -4069360689737339054 | `C7 86 BA 03 59 44 6F 52` | 0.0.15a-05311904 - 0.0.16a_02-081047 (client only) |
 | com.mojang.minecraft.particle.Particle | -277421575160041072 | `FC 26 66 8C 17 8E 71 90` | 0.0.17a-2014 - ??? (client only) |
 | com.mojang.minecraft.phys.AABB | 0 | `00 00 00 00 00 00 00 00` | 0.0.14a_08 - ??? |
-| com.mojang.minecraft.player.Player | 9206737118623327547 | `7F C4 E6 A1 47 F2 65 3B` | 0.0.14a_08 - ??? (client only) |
+| com.mojang.minecraft.player.Player | 9206737118623327547 | `7F C4 E6 A1 47 F2 65 3B` | 0.0.14a_08 - 0.0.19a_06-0137 (client only) |
+| com.mojang.minecraft.player.Player | 7728398946832490677 | `6B 40 C9 E5 34 74 20 B5` | 0.0.20a_01 - ??? (client only) |
 | byte[] | -5984413125824719648 | `AC F3 17 F8 06 08 54 E0` | N/A |
 | java.util.ArrayList | 8683452581122892189 | `78 81 D2 1D 99 C7 61 9D` | N/A |
