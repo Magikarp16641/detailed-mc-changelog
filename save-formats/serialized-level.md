@@ -43,8 +43,10 @@ In 0.0.16a_02-081047 the xRotI and yRotI fields were replaced with the xRotO and
 | bbWidth | float | Hitbox width, only used during initialization. |
 | heightOffset | float | Vertical offset between the feet and the saved Y coordinate. Always 0.0. |
 | horizontalCollision | boolean | If the entity collided with a wall last tick. |
+| makeStepSound | boolean | Whether the entity should make step sounds. Added in 0.0.22a_05. |
 | onGround | boolean | If the entity was grounded last tick.|
 | removed | boolean | If the entity is supposed to be removed next tick. Cannot be saved as `true` |
+| walkDist | float | Increments as the entity moves around, when it reaches 1.0 a step sound is played. Added in 0.0.22a_05. |
 | x | float | X position. |
 | xRot | float | Pitch, only used for players. |
 | xRotI | float | Unused, was supposed to be used for turn interpolation. Always 0.0. 0.0.14a_08 - 0.0.15a-05311904. |
@@ -264,7 +266,8 @@ ArrayList has 1 int field named "size", whose value is equal to the number of el
 | com.mojang.minecraft.net.NetworkPlayer | 77479605454997290 | `01 13 43 4A 68 7B 87 2A` | 0.0.15a-05311904 - ??? (client only) |
 | com.mojang.minecraft.particle.Particle | -635797757596879942 | `F7 2D 31 4E DD 72 B3 BA` | 0.0.14a_08 |
 | com.mojang.minecraft.particle.Particle | -4069360689737339054 | `C7 86 BA 03 59 44 6F 52` | 0.0.15a-05311904 - 0.0.16a_02-081047 (client only) |
-| com.mojang.minecraft.particle.Particle | -277421575160041072 | `FC 26 66 8C 17 8E 71 90` | 0.0.17a-2014 - ??? (client only) |
+| com.mojang.minecraft.particle.Particle | -277421575160041072 | `FC 26 66 8C 17 8E 71 90` | 0.0.17a-2014 - 0.0.21a_01 (client only) |
+| com.mojang.minecraft.particle.Particle | -7745899542355230645 | `94 81 09 67 E0 0E 40 4B` | 0.0.22a_05 - ??? (client only) |
 | com.mojang.minecraft.phys.AABB | 0 | `00 00 00 00 00 00 00 00` | 0.0.14a_08 - ??? |
 | com.mojang.minecraft.player.Player | 9206737118623327547 | `7F C4 E6 A1 47 F2 65 3B` | 0.0.14a_08 - 0.0.19a_06-0137 (client only) |
 | com.mojang.minecraft.player.Player | 7728398946832490677 | `6B 40 C9 E5 34 74 20 B5` | 0.0.20a_01 - ??? (client only) |

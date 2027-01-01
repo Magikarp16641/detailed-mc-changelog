@@ -210,13 +210,17 @@ Besides custom world dimensions the following field values are not otherwise pos
 - Multiple Zombies sharing a hitbox
 - Entity entity
 - Particle entity
-  - Has a different serialVersionUID in 0.0.14a_08, between 0.0.15a-05311904 and 0.0.16a_02-081047, and in 0.0.17a-2014 or later.
+  - Its serialVerionUID changed in 0.0.15a-05311904, 0.0.17a-2014 and 0.0.22a_05.
 - Player entity
   - Crashes the game on the first game tick and therefore cannot be saved while playing on an applet.
 - NetworkPlayer entity
   - 0.0.15a-05311904 or later only.
 - non-Entity object in the entities list
   - Crashes the game in client versions.
+- makeStepSounds false Zombie.
+  - Also obtainable between 0.0.14a_08 and 0.0.21a_01. 0.0.22a_05 or later only.
+- makeStepSounds false Zombie later in the entities list than a makeStepSounds true Zombie.
+  - 0.0.22a_05 or later only.
 
 ## Arbitrary Code Excecution
 WIP

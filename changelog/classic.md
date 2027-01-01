@@ -720,6 +720,7 @@
 - Changed the [save format](../save-formats/serialized-level.md).
 - The level is now saved using [Java's Serializable interface](https://docs.oracle.com/javase/6/docs/platform/serialization/spec/protocol.html).
 - A list of entities is now saved, though only zombies can be added to it.
+  - Zombies currently have no makeStepSoundField, updating them past 0.0.22a_05 when it was added defaults its value to false, which isn't normally possible.★
 - Spawn position and rotation is now saved.
 - The total tick count is now saved.
 - Width, height and depth are now stored as ints instead of shorts, increasing the maximum theoretical dimension from 32,767 to 2,147,483,647.
@@ -842,6 +843,8 @@
 - Changed the appearance of fog when under inside a liquid. The water surface now appears almost opaque when underwater.
 - Updated the `terrain.png`.
   - Replaced one of the unused grass top textures, the unused grass side, dirt and cloud textures, and 4 placeholder textures with a subtely modified version of the placeholder texture.
+- Despite being compiled in Java 5, the method for sending packets to the server calls `java.util.Arrays`'s `copyOf` method when sending a byte array, which wasn't added to the standard library until Java 6.
+  - Since none of the packets sent by the client contain a byte array, `copyOf` is never called.
 - Updated the contents of the `META-INF` folder.
 
 # 0.0.16a_02-081047
@@ -918,6 +921,9 @@
 - Changed the game window title to "Minecraft 0.0.16a_02".
 - Camera rotation is now interpolated.
 - Changed the fog.
+- Added an unused `copyBlocks` method to the `com.mojang.minecraft.level.Level` class, which calls `java.util.Arrays`'s `copyOf` method.
+  - This is notable due to the game being compiled in Java 5 and the `copyOf` method not being added to the standard library until Java 6.
+  - Just like the first instance of this that was added in 0.0.15a-05311904, the `copyOf` method is never called.
 - Updated the contents of the `META-INF` folder.
 
 # 0.0.17a-2014
@@ -1185,6 +1191,7 @@
 **Player**
 - Added the inventory and userType fields.
   - userType defaults to 0.
+- Changed its serialVersionUID.
 
 **Zombie**
 - Now renders correctly again.
@@ -1244,7 +1251,7 @@
 - The game no longer renders faces near the player to determine which should be picked.
 - A ray is now cast from the player in the direction of the camera and the first non-liquid block within a distance of 5 blocks is picked.
   - Pointing the camera exactly at a block edge that is in a strictly negative direction from the player causes the game to freeze due to an infinite loop.
-  - Due to $`999.0`$ being used as a dummy value, block picking across an X, Y or Z coordinate of $`999`$ can result in the block being picked not being the closest one to the player.
+  - Due to $`999.0`$ being used as a sentinel value, block picking across an X, Y or Z coordinate of $`999`$ can result in the block being picked not being the closest one to the player.
   - If the player's position and the position 5 blocks in front of them either have the same coordinate or are on either side of the coordinate $`999`$ block picking breaks down further and can result in the block being picked being hundreds of blocks from the player.
 
 ### General
@@ -1264,5 +1271,84 @@
 - The version number now reads "0.0.21a_01".
 - The game window is now titled "Minecraft 0.0.21a_01".
 - Updated the contents of the `META-INF` folder.
+
+# 0.0.22a_05
+## Additions
+### Entities
+- Added the walkDist and makeStepSounds fields.
+  - Whenever an entity moves, walkDist is incremented by 0.6 times the horizontal distance travelled.
+  - If makeStepSounds is true, whenever walkDist increases above 1.0 the block that is 0.2 blocks below the entity's feet is checked. If the block has a positive ID a corresponding step sound is played and walkDist is reduced to its fractional part.
+    - An entity walking atop a positive invalid block ID causes a NullPointerException.
+- All entities spawn with makeStepSounds set to true except for Particles.
+  - Zombies updated from older versions have makeStepSounds set to false.☆
+
+### General
+**Sound**
+- Added sound support.
+  - Uses the J-Ogg library by Tor-Einar Jarnbjo for decoding Ogg containers with Vorbis encoded audio.
+  - Supports directional audio with 2 audio channels at a 44.1 kHz sampling rate.
+- When the game is launched it reads from `http://www.minecraft.net/resources/` to get a list of assets to download along with their respective sizes.
+  - The assets are downloaded into a `.minecraft/` directory whose location depends on the operating system.
+    - On linux and solaris it's located in the user's home directory.
+    - On windows it's located in the appdata directory if it exists, or the user's home directory otherwise.
+    - On macos it's located inside the `Library/Application Support/` directory inside the user's home directory.
+    - On unknown operating systems it's located in the user's home directory, but it's named `minecraft/` instead.
+  - Assets aren't downloaded if a file with the same name and size already exists.
+  - Individual assets are downloaded from `http://www.minecraft.net/resources/` + the asset's name with all spaces replaced with `%20`.
+  - Only assets that end up in either the `sound/` or `music/` subdirectories are used.
+    - All children of the `sound/` directory are added to lists inside a hashmap with the list's key being the child's name with all `/` replaced with `.` and all trailing digits removed.
+    - The same is done for the children of the `music/` directory.
+    - When a sound is to be played a sound file from inside the corresponding list is chosen and played.
+- Pressing `M` toggles between muting and unmuting all sound.
+- Added music, it first starts playing after 60 seconds, and subsequently randomly between 300 and 1199.999 seconds.
+  - The music track that is played is randomly chosed among those whose name `calm` optionally followed by any number of digits.
+- Breaking or walking on top of blocks now produces sound. The sound they make depends on the type of block.
+- There are 7 types of sounds, though some are the same sound played at a different pitch or volume:
+
+| name | sound file name | volume | pitch | blocks |
+| --- | --- | :---: | :---: | --- |
+| none | - | 0.0 | 0.0 | bush, water, calmWater, lava, calmLava, flower, rose, mushroom1, mushroom2 |
+| grass | `step.grass` | 0.6 | 1.0 | grass, dirt, leaves |
+| cloth | `step.grass` | 0.7 | 1.2 | sponge, cloth |
+| gravel | `step.gravel` | 1.0 | 1.0 | sand, gravel |
+| stone | `step.stone` | 1.0 | 1.0 | stone, stoneBrick, unbreakable, goldOre, ironOre, coalOre |
+| metal | `step.stone` | 1.0 | 2.0 | glass, goldBlock |
+| wood | `step.wood` | 1.0 | 1.0 | wood, treeTrunk |
+
+- Sounds have some random variation.
+  - The volume is divided by a random number between 0.5 and 0.7.
+  - The pitch is divided by a random number between 0.9 and 1.1.
+- Step sounds are played with their volume multiplied by 0.75.
+- Block breaking sound are played with their volume averaged with 1.0 and their pitch multiplied by 0.8.
+- The value referred to as "pitch" actually just changes the speed at which the sound is played.
+- Block breaking sounds are stationary, while step sounds follow the entity that caused them.
+
+## Changes
+### Blocks
+**lava, calmLava**
+- Changed the animated texture to be brighter.
+- The texture is now more red on average.
+
+### Entities
+**Particle**
+- Blocks now only produce particles if they make sound. As such bush, flower, rose, mushroom1 and mushroom2 no longer produce particles when broken.
+  - This change also affects water, calmWater, lava and calmLava, but they couldn't produce particles even before this change on account of them not being able to be selected to be broken.
+- Changed its serialVersionUID.
+
+### Gameplay
+**Multiplayer**
+- Receiving the kick packet (`0E`) now actually disconnects the client instead of the connection only being terminated by the server.
+- Packets from a server are no longer read when the client is being shown an error screen.
+
+### General
+**Chat**
+- Chat messages are now separated by offset by 9 pixels from each other instead of 8.
+- Moved the chat up by 4 pixels.
+
+**Miscellaneous**
+- The main thread now sleeps for 5 milliseconds every frame, which limits the fps to 200.
+- The version number now reads "0.0.22a_05".
+- The game window is now titled "Minecraft 0.0.22a_05".
+- Updated the contents of hte `META-INF` folder.
 
 [Header editing]: ../complex-methods/header-editing.md

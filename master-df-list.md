@@ -237,7 +237,11 @@
 | Particle entity (-4069360689737339054) | [Header editing] (0.0.15a-05311904 - 0.0.16a_02-081047) | Temporary. Can be loaded only in 0.0.15a-05311904 and 0.0.16_02-081047. |
 | NetworkPlayer entity | [Header editing] (0.0.15a-05311904 - ???) | Crashes the game during rendering in 0.0.16a_02-081047 or later. Cannot be loaded on a server. |
 | non-Entity object in the entities list | [Header editing] (classic server 1.2 - ???) | Cannot be loaded in a client version. |
-| Particle entity (-277421575160041072) | [Header editing] (0.0.17a-2014 - ???) | Temporary. Cannot be loaded on a server. |
+| Particle entity (-277421575160041072) | [Header editing] (0.0.17a-2014 - 0.0.21a_01) | Temporary. Cannot be loaded on a server. |
+| makeStepSounds false Zombie | 0.0.14a_08 - 0.0.21a_01 | Also possible using [header editing]. Cannot be loaded on a server. |
+| makeStepSounds false Zombie | [Header editing] (0.0.22a_05 - ???) | Also possible between 0.0.14a_08 and 0.0.21a_01. Cannot be loaded on a server. |
+| makeStepSounds false Zombie later in the entities list than a makeStepSounds true Zombie | [Header editing] (0.0.22a_05 - ???) | Cannot be loaded on a server. |
+| Particle entity (-7745899542355230645) | [Header editing] (0.0.22a_05 - ???) | Temporary. Cannot be loaded on a server. |
 
 # World data
 | Discontinued Feature | Version range (path) | Notes |
